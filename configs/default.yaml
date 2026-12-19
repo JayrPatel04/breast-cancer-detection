@@ -1,0 +1,54 @@
+# Breast Cancer Detection System — experiment configuration
+# Every stage of the pipeline (prepare → features → baselines → train → evaluate → report)
+# reads this file, so one YAML fully reproduces a run.
+
+seed: 42
+
+data:
+  root: data/BreaKHis_v1          # folder that contains the BreakHis PNGs (searched recursively)
+  magnification: "40X"            # 40X | 100X | 200X | 400X | all   (40X = 1,995 images)
+  split_strategy: patient         # patient = no patient appears in two splits (leakage-free)
+  val_size: 0.15
+  test_size: 0.15
+
+artifacts_dir: artifacts
+reports_dir: reports
+
+cnn:
+  architecture: resnet50
+  pretrained: true                # ImageNet weights (torchvision IMAGENET1K_V2)
+  image_size: 224
+  resize: 256
+  batch_size: 32
+  num_workers: 4
+  dropout: 0.3
+  label_smoothing: 0.05
+  class_weighting: true           # compensates the ~1:2.2 benign:malignant imbalance
+  # phase 1: train the new classifier head with the backbone frozen
+  head_epochs: 3
+  head_lr: 1.0e-3
+  # phase 2: unfreeze the deepest stages and fine-tune with discriminative learning rates
+  finetune_epochs: 17
+  unfreeze: [layer3, layer4]
+  backbone_lr: 1.0e-4
+  finetune_head_lr: 5.0e-4
+  weight_decay: 1.0e-4
+  early_stopping_patience: 6
+  tta: true                       # test-time augmentation: flips + 90° rotations
+  amp: true                       # mixed precision on CUDA
+
+baselines:
+  feature_size: [230, 350]        # images resized to (H, W) before handcrafted features
+  cv_folds: 5                     # patient-grouped cross-validation for hyper-parameter search
+  random_forest:
+    n_estimators: [300, 600]
+    max_depth: [null, 20]
+    min_samples_leaf: [1, 3]
+    max_features: ["sqrt", 0.2]
+  svm:
+    C: [0.5, 2, 8, 32]
+    gamma: ["scale", 0.003, 0.01]
+
+evaluation:
+  threshold: auto                 # auto = maximise balanced accuracy on the validation set; or a float
+  bootstrap: 2000                 # resamples for 95% confidence intervals

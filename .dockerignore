@@ -1,0 +1,13 @@
+.git
+data
+tests
+notebooks
+docs
+.venv
+**/__pycache__
+.pytest_cache
+.ruff_cache
+artifacts/*.csv
+artifacts/*.npz
+artifacts/predictions
+artifacts/models/resnet50_best.pt

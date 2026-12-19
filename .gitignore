@@ -1,0 +1,23 @@
+# dataset (download with `make data`)
+data/
+# large / machine-specific artifacts — the deployable models ARE committed (see below)
+artifacts/*
+!artifacts/models/
+artifacts/models/*
+!artifacts/models/resnet50_fp16.pt
+!artifacts/models/svm.joblib
+!artifacts/models/random_forest.joblib
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+# os / editors
+.DS_Store
+.vscode/
+.idea/
+!artifacts/models/.gitkeep
